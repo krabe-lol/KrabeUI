@@ -1,8 +1,9 @@
 # Status
 
 ## Aktueller Stand
-- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.15.0` (Tag `v0.15.0`), Branch `main`.
-- Ausgeliefert: 40 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.16.0` (Tag `v0.16.0`), Branch `main`.
+- Ausgeliefert: 41 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- 0.16.0 brachte: `FileDropzone` (`krabeui/file-dropzone`, Eigenbau): gestrichelte Fläche zum Hochladen per Drag-and-Drop oder Klick, `loading`/`disabled`, Texte per `label`/`description` (Standard Englisch); filtert nicht nach `accept`.
 - 0.15.0 brachte: `SideNav` / `SideNavItem` (`krabeui/side-nav`, Eigenbau): echte Link-Navigation (`<nav>`, `aria-current="page"`, `asChild` für Router-Links) im Look der vertikalen Tabs, für Untermenüs, bei denen jeder Punkt eine eigene Adresse hat.
 - 0.14.1 brachte: verschachtelte Tabs — horizontale Tabs im Inhalt vertikaler Tabs bleiben horizontal (Liste und Trigger richten sich nach der eigenen Ausrichtung).
 - 0.14.0 brachte: `PasswordInput` (`krabeui/password-input`, Eigenbau auf `InputGroup`): Passwortfeld mit Auge zum Anzeigen/Verbergen; Bildschirmleser-Texte per `showLabel`/`hideLabel` (Standard Englisch).
@@ -30,6 +31,7 @@
 - Rundungen sind immer ein Anteil von `--radius` (neu: `--radius-xs` = 0,4×). Die festen px-Obergrenzen und -Abzüge aus shadcn sind entfernt, damit das Projekt die Rundung frei setzen kann. Ecken, die eckig sein sollen, sind ausdrücklich eckig. Die Regel steht in `CLAUDE.md` (Projektspezifisch) und in der README.
 - Vertikale Tabs und MasterDetail haben denselben Look: Trennlinie zur Detailansicht, ausgewählter Eintrag `bg-muted` ohne Rahmen und Balken, links gerundet, rechts eckig an der Linie. Bei MasterDetail zeichnen Liste (`border-r`) und Content (`border-l`, `-ml-px`) die Linie beide, damit sie trotz der sticky Liste so weit reicht wie die längere Spalte.
 - shadcns Custom-Variants (`data-active`, `data-vertical`, `data-horizontal` …) nutzen `:where()` und haben deshalb keine Spezifität. Overrides darin verlieren gegen normale `group-data-[…]`-Klassen. Deshalb sind die nur horizontal gültigen Tab-Stile mit `group-data-horizontal/tabs:` eingeschränkt, statt sie vertikal zu überschreiben.
+- `FileDropzone` ist ein `<label>` um ein echtes, per `sr-only` verstecktes `<input type="file">`, statt ein fokussierbares Element mit `input.click()`: Klick, Enter und Leertaste öffnen den Dateidialog nativ, das Label ist der zugängliche Name, der Fokus-Ring kommt per `has-focus-visible:`. Abgelegte Dateien werden nicht nach `accept` gefiltert (prüft der Aufrufer), Flackern beim Überfahren von Kindelementen verhindert ein Zähler für dragenter/dragleave.
 - FileTile macht die ganze Kachel per Stretched-Link (`after:absolute inset-0` am Namen) klickbar, statt sie in ein `<a>` zu packen: So bleiben Download-Button und Aktionen rechts eigene, gültige Bedienelemente (kein Button im Link).
 - Der FileTile-Download ist ein `<a download>` mit `buttonVariants`, nicht `Button asChild`: `Button` mit `icon` reicht seine Kinder gefiltert als Array an Radix' `Slot` weiter, und der wirft dann einen Fehler.
 - Select öffnet standardmäßig unter dem Trigger (`position="popper"`). Radix' `item-aligned` setzt die Höhe selbst bis zum Fensterrand und rechnet ein Suchfeld über der Liste nicht ein, lässt sich also weder auf 10,5 Einträge begrenzen noch mit der Suche kombinieren.
