@@ -1,9 +1,9 @@
 # Status
 
 ## Aktueller Stand
-- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.17.0` (Tag `v0.17.0`), Branch `main`.
+- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.18.0` (Tag `v0.18.0`), Branch `main`.
 - Ausgeliefert: 43 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
-- 0.18.0 brachte (vorbereitet, noch nicht veröffentlicht): `Stat` (`krabeui/stat`, Eigenbau: Kennzahl-Kachel aus `StatLabel`/`StatValue`/`StatDescription`, `asChild` für Link-Kachel) und `Progress` (`krabeui/progress`, auf Radix: `value`/`max`, `variant` default/success/destructive, `null` = unbestimmt) für das Dashboard in Papierstau.
+- 0.18.0 brachte: `Stat` (`krabeui/stat`, Eigenbau: Kennzahl-Kachel aus `StatLabel`/`StatValue`/`StatDescription`, `asChild` für Link-Kachel) und `Progress` (`krabeui/progress`, auf Radix: `value`/`max`, `variant` default/success/destructive, `null` = unbestimmt) für das Dashboard in Papierstau.
 - 0.17.0 brachte: `FileDropzone` mit Bildvorschau (`preview`, z. B. Objekt-URL des gewählten Fotos): Bild füllt die Fläche, Texte auf einer Leiste unten, Spinner bei `loading` darüber; lässt sich das Bild nicht anzeigen (HEIC außerhalb von Safari), kommt das Icon zurück. Für die Foto-Kacheln der Papiernennung in Papierstau.
 - 0.16.0 brachte: `FileDropzone` (`krabeui/file-dropzone`, Eigenbau): gestrichelte Fläche zum Hochladen per Drag-and-Drop oder Klick, `loading`/`disabled`, Texte per `label`/`description` (Standard Englisch); filtert nicht nach `accept`.
 - 0.15.0 brachte: `SideNav` / `SideNavItem` (`krabeui/side-nav`, Eigenbau): echte Link-Navigation (`<nav>`, `aria-current="page"`, `asChild` für Router-Links) im Look der vertikalen Tabs, für Untermenüs, bei denen jeder Punkt eine eigene Adresse hat.
