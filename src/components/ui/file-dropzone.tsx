@@ -9,7 +9,8 @@ import { Spinner } from "@/components/ui/spinner"
 // `<input type="file">`: the browser opens the file dialog on click, Enter and
 // Space, the label text (plus description) is the accessible name, and the
 // focus ring of the input is drawn on the whole area. Dropped files are
-// handed to `onFiles` like chosen ones.
+// handed to `onFiles` like chosen ones. With `preview` an image (e.g. the
+// chosen photo) fills the area and the texts move to a bar at the bottom.
 
 type FileDropzoneProps = Omit<
   React.ComponentProps<"input">,
@@ -36,6 +37,13 @@ type FileDropzoneProps = Omit<
   description?: React.ReactNode
   /** Replaces the default upload icon. Hidden from screen readers. */
   icon?: React.ReactNode
+  /**
+   * Image URL (e.g. from `URL.createObjectURL` for the chosen file) shown
+   * across the whole area instead of the icon; label and description then sit
+   * on a bar at the bottom. Decorative (`alt=""`). If the image cannot be
+   * shown (e.g. HEIC outside Safari), the icon is shown instead.
+   */
+  preview?: string
   /** Sizes and spaces the whole area. `id`, `name` and `aria-*` go to the `<input>`. */
   className?: string
 }
@@ -54,9 +62,14 @@ function FileDropzone({
   label = "Drop files here or click to browse",
   description,
   icon,
+  preview,
   ...props
 }: FileDropzoneProps) {
   const inactive = disabled || loading
+  // The last preview URL that failed to load: then the icon is shown instead,
+  // until `preview` changes.
+  const [failedPreview, setFailedPreview] = React.useState<string>()
+  const shownPreview = preview && preview !== failedPreview ? preview : undefined
   // Tracked even while inactive, only the highlight is derived from `inactive`.
   const [dragActive, setDragActive] = React.useState(false)
   const dragging = dragActive && !inactive
@@ -75,10 +88,13 @@ function FileDropzone({
       data-dragging={dragging ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}
+      data-preview={shownPreview ? "" : undefined}
       aria-busy={loading || undefined}
       className={cn(
         "relative flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-input bg-transparent px-4 py-5 text-center text-sm transition-colors has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50 data-dragging:border-primary data-dragging:bg-accent",
         inactive ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-muted/50 data-dragging:hover:bg-accent",
+        // Clips the preview to the rounded border.
+        shownPreview && "overflow-hidden",
         className
       )}
       onDragEnter={(event) => {
@@ -121,21 +137,45 @@ function FileDropzone({
           handleFiles(files)
         }}
       />
-      <span
-        data-slot="file-dropzone-icon"
-        aria-hidden="true"
-        className="mb-1 flex size-6 items-center justify-center text-muted-foreground [&_svg]:size-5"
-      >
-        {loading ? <Spinner className="size-5" aria-hidden="true" /> : (icon ?? <Upload strokeWidth={1.5} />)}
-      </span>
-      <span data-slot="file-dropzone-label" className="font-medium text-balance">
-        {label}
-      </span>
-      {description && (
-        <span data-slot="file-dropzone-description" className="text-xs text-balance text-muted-foreground">
-          {description}
+      {shownPreview && (
+        <img
+          data-slot="file-dropzone-preview"
+          src={shownPreview}
+          alt=""
+          decoding="async"
+          onError={() => setFailedPreview(shownPreview)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+      {/* Over a preview only the spinner, on a round backdrop. */}
+      {(!shownPreview || loading) && (
+        <span
+          data-slot="file-dropzone-icon"
+          aria-hidden="true"
+          className={cn(
+            "mb-1 flex size-6 items-center justify-center text-muted-foreground [&_svg]:size-5",
+            shownPreview && "relative size-8 rounded-full bg-background/80"
+          )}
+        >
+          {loading ? <Spinner className="size-5" aria-hidden="true" /> : (icon ?? <Upload strokeWidth={1.5} />)}
         </span>
       )}
+      {/* Without a preview `contents` keeps label and description direct items of the area. */}
+      <span
+        data-slot="file-dropzone-text"
+        className={
+          shownPreview ? "absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-background/80 px-2 py-1" : "contents"
+        }
+      >
+        <span data-slot="file-dropzone-label" className="font-medium text-balance">
+          {label}
+        </span>
+        {description && (
+          <span data-slot="file-dropzone-description" className="text-xs text-balance text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </span>
     </label>
   )
 }

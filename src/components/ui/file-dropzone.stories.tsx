@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { FilePlus2 } from "lucide-react"
+import { Camera, FilePlus2, X } from "lucide-react"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
+import { Button } from "./button"
 import { FileDropzone } from "./file-dropzone"
 
 const meta = {
@@ -15,6 +16,7 @@ const meta = {
           "An area to upload files by drag and drop or by click (KrabeUI's own, shadcn has none). It is a `<label>` around a real, visually hidden `<input type=\"file\">`: click, Enter and Space open the file dialog, the label text plus `description` is the accessible name, and the focus ring is drawn around the whole area.",
           "`onFiles` gets the chosen or dropped files, never an empty list. Without `multiple` only the first dropped file is passed on. **Files are not filtered by `accept`**: it only narrows the file dialog, a dropped file can be anything, so check the type in the caller.",
           "While files are dragged over the area (only real files, not text) it sets `data-dragging` and is highlighted. `disabled` and `loading` take no files and look dimmed; `loading` shows a spinner instead of the icon and sets `aria-busy`. `id`, `name`, `required` and `aria-*` go to the `<input>`, `className` sizes the whole area.",
+          "`preview` takes an image URL, e.g. `URL.createObjectURL(file)` for the chosen photo: the image fills the whole area, label and description move to a bar at the bottom, and the area stays clickable to replace the file. If the image cannot be shown (e.g. HEIC outside Safari), the icon comes back. The caller creates and revokes the object URL.",
           "```tsx",
           'import { FileDropzone } from "krabeui/file-dropzone"',
           "```",
@@ -27,6 +29,7 @@ const meta = {
     disabled: { control: "boolean" },
     loading: { control: "boolean" },
     accept: { control: "text" },
+    preview: { control: "text" },
   },
   args: {
     onFiles: fn(),
@@ -216,4 +219,122 @@ export const NarrowSidebar: Story = {
       <FileDropzone {...args} />
     </div>
   ),
+}
+
+// A portrait sample photo for the preview stories (a card on a blue background).
+const SAMPLE_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><rect x="45" y="70" width="210" height="260" rx="10" fill="#fff" opacity=".9"/><rect x="70" y="100" width="160" height="14" fill="#1e3a8a" opacity=".5"/><rect x="70" y="130" width="120" height="10" fill="#1e3a8a" opacity=".3"/><rect x="70" y="150" width="140" height="10" fill="#1e3a8a" opacity=".3"/></svg>'
+)}`
+
+export const WithPreview: Story = {
+  args: {
+    preview: SAMPLE_PHOTO,
+    icon: <Camera />,
+    label: "Front",
+    description: "1.2 MB",
+    accept: "image/*",
+    className: "aspect-3/4 w-28 px-2",
+  },
+  play: async ({ canvasElement }) => {
+    const zone = zoneOf(canvasElement)
+    await expect(zone).toHaveAttribute("data-preview")
+    await expect(zone.querySelector("[data-slot=file-dropzone-preview]")).toHaveAttribute("src", SAMPLE_PHOTO)
+    // The image replaces the icon, the texts stay the accessible name.
+    await expect(zone.querySelector("[data-slot=file-dropzone-icon]")).toBeNull()
+    await expect(within(canvasElement).getByLabelText(/Front/)).toHaveAccessibleName("Front 1.2 MB")
+  },
+}
+
+export const PreviewLoading: Story = {
+  args: { ...WithPreview.args, loading: true, description: "Uploading ..." },
+  play: async ({ canvasElement }) => {
+    // Over the preview only the spinner is shown.
+    await expect(zoneOf(canvasElement).querySelector("[data-slot=spinner]")).not.toBeNull()
+  },
+}
+
+export const PreviewFallback: Story = {
+  args: {
+    ...WithPreview.args,
+    // Not a valid image, like a HEIC photo in a browser that cannot show it.
+    preview: "data:image/png;base64,AAAA",
+  },
+  play: async ({ canvasElement }) => {
+    const zone = zoneOf(canvasElement)
+    await waitFor(() => expect(zone.querySelector("[data-slot=file-dropzone-preview]")).toBeNull())
+    await expect(zone).not.toHaveAttribute("data-preview")
+    await expect(zone.querySelector("[data-slot=file-dropzone-icon]")).not.toBeNull()
+  },
+}
+
+/**
+ * A portrait photo tile: shows the chosen photo, the cross removes it. The
+ * object URL is created where the file is chosen (not in an effect) and revoked
+ * when it is replaced or the tile unmounts.
+ */
+function PhotoTile({ label, onFiles }: { label: string; onFiles: (files: File[]) => void }) {
+  const [preview, setPreview] = useState<string>()
+  useEffect(() => {
+    if (!preview) return
+    return () => URL.revokeObjectURL(preview)
+  }, [preview])
+  return (
+    <div className="relative">
+      <FileDropzone
+        accept="image/*"
+        icon={<Camera />}
+        label={label}
+        preview={preview}
+        className="aspect-3/4 w-28 px-2"
+        onFiles={(files) => {
+          onFiles(files)
+          setPreview(URL.createObjectURL(files[0]))
+        }}
+      />
+      {preview && (
+        <Button
+          variant="secondary"
+          icon
+          size="xs"
+          className="absolute top-1 right-1"
+          aria-label={`Remove ${label}`}
+          onClick={() => setPreview(undefined)}
+        >
+          <X />
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export const PhotoTiles: Story = {
+  render: (args) => (
+    <div className="flex gap-3">
+      <PhotoTile label="Front" onFiles={args.onFiles} />
+      <PhotoTile label="Back" onFiles={args.onFiles} />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const canvasImage = document.createElement("canvas")
+    canvasImage.width = 30
+    canvasImage.height = 40
+    const context = canvasImage.getContext("2d")!
+    context.fillStyle = "#3b82f6"
+    context.fillRect(0, 0, 30, 40)
+    const blob = await new Promise<Blob>((resolve) => canvasImage.toBlob((b) => resolve(b!), "image/png"))
+    const photo = new File([blob], "front.png", { type: "image/png" })
+
+    await userEvent.upload(canvas.getByLabelText("Front"), photo)
+    await expect(args.onFiles).toHaveBeenCalledWith([photo])
+    const zones = canvasElement.querySelectorAll<HTMLElement>("[data-slot=file-dropzone]")
+    await waitFor(() =>
+      expect(zones[0].querySelector("[data-slot=file-dropzone-preview]")?.getAttribute("src")).toMatch(/^blob:/)
+    )
+    // The other tile still shows the camera.
+    await expect(zones[1]).not.toHaveAttribute("data-preview")
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Front" }))
+    await waitFor(() => expect(zones[0].querySelector("[data-slot=file-dropzone-preview]")).toBeNull())
+  },
 }
