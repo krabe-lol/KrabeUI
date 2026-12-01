@@ -44,6 +44,8 @@ export default defineConfig({
     lightbox: "src/components/ui/lightbox.tsx",
     "master-detail": "src/components/ui/master-detail.tsx",
     "side-nav": "src/components/ui/side-nav.tsx",
+    stat: "src/components/ui/stat.tsx",
+    progress: "src/components/ui/progress.tsx",
     utils: "src/lib/utils.ts",
   },
   format: ["esm"],

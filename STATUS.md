@@ -2,7 +2,8 @@
 
 ## Aktueller Stand
 - KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.17.0` (Tag `v0.17.0`), Branch `main`.
-- Ausgeliefert: 41 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- Ausgeliefert: 43 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- 0.18.0 brachte (vorbereitet, noch nicht veröffentlicht): `Stat` (`krabeui/stat`, Eigenbau: Kennzahl-Kachel aus `StatLabel`/`StatValue`/`StatDescription`, `asChild` für Link-Kachel) und `Progress` (`krabeui/progress`, auf Radix: `value`/`max`, `variant` default/success/destructive, `null` = unbestimmt) für das Dashboard in Papierstau.
 - 0.17.0 brachte: `FileDropzone` mit Bildvorschau (`preview`, z. B. Objekt-URL des gewählten Fotos): Bild füllt die Fläche, Texte auf einer Leiste unten, Spinner bei `loading` darüber; lässt sich das Bild nicht anzeigen (HEIC außerhalb von Safari), kommt das Icon zurück. Für die Foto-Kacheln der Papiernennung in Papierstau.
 - 0.16.0 brachte: `FileDropzone` (`krabeui/file-dropzone`, Eigenbau): gestrichelte Fläche zum Hochladen per Drag-and-Drop oder Klick, `loading`/`disabled`, Texte per `label`/`description` (Standard Englisch); filtert nicht nach `accept`.
 - 0.15.0 brachte: `SideNav` / `SideNavItem` (`krabeui/side-nav`, Eigenbau): echte Link-Navigation (`<nav>`, `aria-current="page"`, `asChild` für Router-Links) im Look der vertikalen Tabs, für Untermenüs, bei denen jeder Punkt eine eigene Adresse hat.
@@ -27,6 +28,8 @@
 - Entscheiden, ob `docker-compose.yml` (lokaler Build) neben `stack.yml` (Registry-Image) bleibt; danach `docker-compose.yml` und `.dockerignore` einchecken oder verwerfen.
 
 ## Entscheidungen
+- `StatValue` hat immer `text-foreground`, keine Statusfarbe auf der Zahl: Der Status steht per Badge, Icon oder Beschreibung dabei, damit er nicht nur an der Farbe hängt. Hover und Fokus-Ring hat `Stat` nur als Link/Button (`[a&]:`/`[button&]:`).
+- Die `Progress`-Spur ist eine hellere Stufe derselben Farbe wie der Indikator (`bg-primary/20` zu `bg-primary`), damit der Zustand über den ganzen Balken lesbar ist. Der Wert wird auf 0..`max` begrenzt, bevor er an Radix geht (Radix meldet sonst einen Fehler), die Breite ist `value / max`. Es gibt kein `warning`, weil KrabeUI kein `--warning`-Token hat.
 - `Separator` mit Label (Children) zeichnet je eine Linie links und rechts bzw. oben und unten neben das Label, statt eine durchgehende Linie mit Hintergrund hinter dem Label zu überdecken: So passt er auf jeden Untergrund (Card, Muted …). Nicht dekorativ übernimmt er das Label per `aria-labelledby` als Namen, weil `role="separator"` seinen Inhalt vor Screenreadern verbirgt.
 - `DialogFooter` ist nur die Button-Reihe ohne Hintergrund und Rahmen (Wunsch des Inhabers, gilt für alle Projekte). Den Abstand zum Inhalt liefert das `gap-4` von `DialogContent`. `CardFooter` behält bewusst den grauen Streifen (`bg-muted/50`, `border-t`), `SheetFooter` hat ihn nicht.
 - Rundungen sind immer ein Anteil von `--radius` (neu: `--radius-xs` = 0,4×). Die festen px-Obergrenzen und -Abzüge aus shadcn sind entfernt, damit das Projekt die Rundung frei setzen kann. Ecken, die eckig sein sollen, sind ausdrücklich eckig. Die Regel steht in `CLAUDE.md` (Projektspezifisch) und in der README.
