@@ -109,3 +109,37 @@ export const Nested: Story = {
     </Tabs>
   ),
 }
+
+const CLASSES = [
+  "Mini Stock",
+  "Juniors",
+  "Seniors",
+  "Ladies",
+  "Open",
+  "Classic",
+  "Big Wheel",
+  "Team",
+  "Rookies",
+  "Masters",
+  "Kids",
+  "Twin",
+]
+
+export const Wrapping: Story = {
+  render: () => (
+    <Tabs defaultValue="Mini Stock" className="w-96">
+      <TabsList wrap>
+        {CLASSES.map((name) => (
+          <TabsTrigger key={name} value={name}>
+            {name}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {CLASSES.map((name) => (
+        <TabsContent key={name} value={name}>
+          <p className="text-sm text-muted-foreground">Entries of {name}.</p>
+        </TabsContent>
+      ))}
+    </Tabs>
+  ),
+}

@@ -31,9 +31,16 @@ const tabsListVariants = cva(
         default: "bg-muted",
         line: "gap-1 bg-transparent",
       },
+      // Horizontal only: many triggers (e.g. one per class) break onto further
+      // lines instead of overflowing; the list grows with them.
+      wrap: {
+        true: "data-horizontal:h-auto data-horizontal:flex-wrap data-horizontal:justify-start",
+        false: "",
+      },
     },
     defaultVariants: {
       variant: "default",
+      wrap: false,
     },
   }
 )
@@ -41,6 +48,7 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  wrap = false,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
@@ -48,7 +56,8 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      data-wrap={wrap || undefined}
+      className={cn(tabsListVariants({ variant, wrap }), className)}
       {...props}
     />
   )
