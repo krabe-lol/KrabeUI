@@ -1,5 +1,11 @@
 # krabeui
 
+## 0.20.0
+
+### Minor Changes
+
+- 2505733: Mobile layouts. New `BottomNav` and `BottomNavItem` (`krabeui/bottom-nav`): the app's main menu as a bar fixed to the bottom of a phone screen, each entry an icon above a short label (the last `<span>`, cut off when too long), `active` sets `aria-current="page"`, `asChild` for router links or a `<button>` (e.g. "More"); `aria-label` is required, the bar is `h-16` plus the safe area, hide it on wide screens with `className` (e.g. `md:hidden`). `SideNav` (`krabeui/side-nav`) has the new prop `mobileLabel`: below `md` (768px) the list is replaced by a full-width button with that label that opens the same entries in a bottom `Sheet`; choosing an entry closes it. Without `mobileLabel` nothing changes. `Table` (`krabeui/table`) has the new prop `cards`: below `md` the head row is hidden, every row is a card and every cell a line in it; `TableCell` takes `label` (caption in the card, e.g. the column name) and `cardRole` (`"title"`, `"actions"` or `"hidden"`), empty cells are left out. Without `cards` tables look as before. Adds the stories `Components/Bottom Nav`, `Side Nav/Collapsible` and `Table/Cards`.
+
 ## 0.19.0
 
 ### Minor Changes
