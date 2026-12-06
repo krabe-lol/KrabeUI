@@ -26,6 +26,7 @@ const meta = {
           '- `SideNavItem` is a link (`<a>`). `active` marks the current page: `aria-current="page"` and the highlighted look (`bg-muted`, rounded on the left only). Other props go to the link.',
           "- `asChild` renders the child instead, e.g. a router `Link`, so the app does the routing and middle click / open in new tab keep working.",
           "- Children are free: a label, an icon, a `Badge` or a notification dot.",
+          "- `mobileLabel` (e.g. the label of the current entry) collapses the menu below `md` (768px): a full-width button with that label opens the same entries in a `Sheet` from the bottom; choosing one closes it. Lay out menu and content with `flex-col md:flex-row` then, so the button sits above the content.",
           "",
           'Looks like vertical `Tabs` (`variant="line"`) and `MasterDetailList`.',
           "```tsx",
@@ -136,5 +137,24 @@ export const Disabled: Story = {
         <SideNavItem aria-disabled="true">Invoices (not available)</SideNavItem>
       </SideNav>
     </Frame>
+  ),
+}
+
+// Below `md` the menu collapses into a button that opens the entries in a
+// bottom sheet. Narrow the Storybook viewport (or the window) to see it.
+export const Collapsible: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4 md:flex-row md:gap-8">
+      <SideNav {...args} mobileLabel="Members">
+        {pages.map((page) => (
+          <SideNavItem key={page.key} href={`#${page.key}`} active={page.key === "members"}>
+            {page.label}
+          </SideNavItem>
+        ))}
+      </SideNav>
+      <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+        The content of the current page. Below 768px the menu above is a button.
+      </div>
+    </div>
   ),
 }

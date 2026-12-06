@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, within } from "storybook/test"
 import { Badge } from "./badge"
+import { Button } from "./button"
 import {
   Table,
   TableBody,
@@ -24,6 +25,8 @@ const meta = {
       description: {
         component: [
           "A composable set of primitives for displaying tabular data.",
+          "",
+          "`cards` turns the table into a list of cards below `md` (768px): the head row is hidden, every row is a card and every cell a line in it. Give each `TableCell` a `label` (the column name, shown as its caption). `cardRole=\"title\"` makes a cell the card's heading, `\"actions\"` its button row at the bottom, `\"hidden\"` leaves it out of the card; empty cells are left out anyway. Sorting by a column head is not available in the cards. Do not nest a normal table in a cards table.",
           "```tsx",
           'import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "krabeui/table"',
           "```",
@@ -276,5 +279,52 @@ export const ExpandableRowsControlled: Story = {
     )
     await expect(canvas.getByText("Transponder rental")).toBeVisible()
     await expect(canvas.queryByText("Entry fee, class B")).toBeNull()
+  },
+}
+
+const members = [
+  { name: "Anna Berger", club: "RC Nord", licence: "A-102", paid: true },
+  { name: "Ben Krüger", club: "MSC Süd", licence: "", paid: false },
+  { name: "Clara Diaz", club: "RC Nord", licence: "B-017", paid: true },
+]
+
+// Below `md` every row is a card; narrow the viewport to see it.
+export const Cards: Story = {
+  render: () => (
+    <Table cards>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Club</TableHead>
+          <TableHead>Licence</TableHead>
+          <TableHead>Fee</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {members.map((m) => (
+          <TableRow key={m.name}>
+            <TableCell cardRole="title" className="font-medium">
+              {m.name}
+            </TableCell>
+            <TableCell label="Club">{m.club}</TableCell>
+            <TableCell label="Licence">{m.licence}</TableCell>
+            <TableCell label="Fee">
+              <Badge variant={m.paid ? "secondary" : "destructive"}>{m.paid ? "Paid" : "Open"}</Badge>
+            </TableCell>
+            <TableCell cardRole="actions" className="text-right">
+              <Button size="sm" variant="outline">
+                Edit
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const cell = canvasElement.querySelector<HTMLElement>("[data-label=Club]")!
+    await expect(cell).toHaveTextContent("RC Nord")
+    await expect(canvasElement.querySelector("[data-slot=table-container]")).toHaveAttribute("data-cards")
   },
 }

@@ -2,7 +2,8 @@
 
 ## Aktueller Stand
 - KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.19.0` (Tag `v0.19.0`), Branch `main`.
-- Ausgeliefert: 43 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- Ausgeliefert: 44 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- 0.20.0 brachte: Bausteine für Handy-Layouts (Papierstau mobil): `BottomNav`/`BottomNavItem` (`krabeui/bottom-nav`, Menüleiste unten, Eigenbau), `SideNav mobileLabel` (unter `md` ein Knopf, der die Punkte in einem Sheet von unten zeigt), `Table cards` (unter `md` jede Zeile eine Karte; `TableCell label`/`cardRole`).
 - 0.19.0 brachte: `TabsList wrap`: horizontale Tabs brechen in weitere Zeilen um, wenn sie nicht passen (z. B. ein Tab je Klasse in Papierstau).
 - 0.18.0 brachte: `Stat` (`krabeui/stat`, Eigenbau: Kennzahl-Kachel aus `StatLabel`/`StatValue`/`StatDescription`, `asChild` für Link-Kachel) und `Progress` (`krabeui/progress`, auf Radix: `value`/`max`, `variant` default/success/destructive, `null` = unbestimmt) für das Dashboard in Papierstau.
 - 0.17.0 brachte: `FileDropzone` mit Bildvorschau (`preview`, z. B. Objekt-URL des gewählten Fotos): Bild füllt die Fläche, Texte auf einer Leiste unten, Spinner bei `loading` darüber; lässt sich das Bild nicht anzeigen (HEIC außerhalb von Safari), kommt das Icon zurück. Für die Foto-Kacheln der Papiernennung in Papierstau.
@@ -25,10 +26,12 @@
 - Nicht eingecheckt (untracked): `docker-compose.yml`, `.dockerignore`.
 
 ## Offene Aufgaben
+- 0.20.0 vorbereitet, nicht committet (Changeset `mobile-navigation-and-table-cards`): `BottomNav`/`BottomNavItem`, `SideNav mobileLabel` (unter `md` Knopf + Sheet), `Table cards` mit `TableCell label`/`cardRole`. Für Papierstau mobil. Release nach Freigabe.
 - Beim Update auf 0.4.0 in den Projekten `krabeui/sonner` durch `krabeui/toast` ersetzen: delidishes (`LazyToaster.tsx`, dazu die `toast`-Importe aus `sonner`) und papierstau (`components/ui/sonner.tsx`, wird dort selbst erledigt).
 - Entscheiden, ob `docker-compose.yml` (lokaler Build) neben `stack.yml` (Registry-Image) bleibt; danach `docker-compose.yml` und `.dockerignore` einchecken oder verwerfen.
 
 ## Entscheidungen
+- `Table cards` ist reines CSS (gleiches Markup, unter `md` per `group-data-cards/table` umgestylt) statt einer eigenen Kartenkomponente: Projekte ergänzen nur `label`/`cardRole` an den Zellen, der Desktop bleibt unverändert. Die Karte hat einen Ring statt Rahmen, weil `TableBody` den Rahmen der letzten Zeile entfernt. `SideNav` mit `mobileLabel` rendert die Einträge zweimal (Liste ab `md`, Sheet darunter), damit der Aufrufer sie nur einmal übergibt.
 - `StatValue` hat immer `text-foreground`, keine Statusfarbe auf der Zahl: Der Status steht per Badge, Icon oder Beschreibung dabei, damit er nicht nur an der Farbe hängt. Hover und Fokus-Ring hat `Stat` nur als Link/Button (`[a&]:`/`[button&]:`).
 - Die `Progress`-Spur ist eine hellere Stufe derselben Farbe wie der Indikator (`bg-primary/20` zu `bg-primary`), damit der Zustand über den ganzen Balken lesbar ist. Der Wert wird auf 0..`max` begrenzt, bevor er an Radix geht (Radix meldet sonst einen Fehler), die Breite ist `value / max`. Es gibt kein `warning`, weil KrabeUI kein `--warning`-Token hat.
 - `Separator` mit Label (Children) zeichnet je eine Linie links und rechts bzw. oben und unten neben das Label, statt eine durchgehende Linie mit Hintergrund hinter dem Label zu überdecken: So passt er auf jeden Untergrund (Card, Muted …). Nicht dekorativ übernimmt er das Label per `aria-labelledby` als Namen, weil `role="separator"` seinen Inhalt vor Screenreadern verbirgt.

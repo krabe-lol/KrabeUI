@@ -3,15 +3,32 @@ import { cn } from "cn"
 import { ChevronRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+// Cards (KrabeUI's own): with `cards`, the table turns into a list of cards
+// below `md` (768px). The head row is hidden, every row is a card and every
+// cell a line in it, captioned with its `label` (the column name). A cell with
+// `cardRole="title"` is the card's heading, `"actions"` its button row at the
+// bottom, `"hidden"` is left out of the card. Empty cells are left out too.
+// The `cards` styles reach every table inside a cards table, so do not nest a
+// normal table in one.
+
+type TableProps = React.ComponentProps<"table"> & {
+  /** Below `md` (768px), show every row as a card instead of a table row. */
+  cards?: boolean
+}
+
+function Table({ className, cards = false, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      data-cards={cards ? "" : undefined}
+      className="group/table relative w-full overflow-x-auto"
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn(
+          "w-full caption-bottom text-sm group-data-cards/table:max-md:block",
+          className
+        )}
         {...props}
       />
     </div>
@@ -22,7 +39,10 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn(
+        "[&_tr]:border-b group-data-cards/table:max-md:hidden",
+        className
+      )}
       {...props}
     />
   )
@@ -32,7 +52,10 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn(
+        "[&_tr:last-child]:border-0 group-data-cards/table:max-md:flex group-data-cards/table:max-md:flex-col group-data-cards/table:max-md:gap-3",
+        className
+      )}
       {...props}
     />
   )
@@ -43,7 +66,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0 group-data-cards/table:max-md:mt-3 group-data-cards/table:max-md:block group-data-cards/table:max-md:rounded-lg group-data-cards/table:max-md:border-t-0",
         className
       )}
       {...props}
@@ -57,6 +80,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       className={cn(
         "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        // A card: the outline is a ring, because the body removes the border
+        // of the last row.
+        "group-data-cards/table:max-md:flex group-data-cards/table:max-md:flex-col group-data-cards/table:max-md:gap-1 group-data-cards/table:max-md:rounded-lg group-data-cards/table:max-md:border-0 group-data-cards/table:max-md:p-3 group-data-cards/table:max-md:ring-1 group-data-cards/table:max-md:ring-border",
         className
       )}
       {...props}
@@ -77,12 +103,34 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+type TableCellProps = React.ComponentProps<"td"> & {
+  /** Caption of the cell in a card (`<Table cards>`), usually the column name. */
+  label?: string
+  /** Place of the cell in a card: heading, button row, or left out. */
+  cardRole?: "title" | "actions" | "hidden"
+}
+
+const cardCell =
+  "group-data-cards/table:max-md:flex group-data-cards/table:max-md:min-w-0 group-data-cards/table:max-md:items-baseline group-data-cards/table:max-md:justify-between group-data-cards/table:max-md:gap-4 group-data-cards/table:max-md:p-0 group-data-cards/table:max-md:text-right group-data-cards/table:max-md:whitespace-normal group-data-cards/table:max-md:empty:hidden group-data-cards/table:max-md:data-label:before:shrink-0 group-data-cards/table:max-md:data-label:before:text-left group-data-cards/table:max-md:data-label:before:text-muted-foreground group-data-cards/table:max-md:data-label:before:content-[attr(data-label)]"
+
+const cardRoles = {
+  title:
+    "group-data-cards/table:max-md:justify-start group-data-cards/table:max-md:text-left group-data-cards/table:max-md:text-base group-data-cards/table:max-md:font-semibold group-data-cards/table:max-md:before:hidden",
+  actions:
+    "group-data-cards/table:max-md:mt-1 group-data-cards/table:max-md:justify-end group-data-cards/table:max-md:border-t group-data-cards/table:max-md:pt-2 group-data-cards/table:max-md:before:hidden",
+  hidden: "group-data-cards/table:max-md:hidden",
+} as const
+
+function TableCell({ className, label, cardRole, ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
+      data-label={label}
+      data-card-role={cardRole}
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        cardCell,
+        cardRole && cardRoles[cardRole],
         className
       )}
       {...props}

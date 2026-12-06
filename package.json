@@ -186,6 +186,10 @@
       "types": "./dist/progress.d.ts",
       "import": "./dist/progress.js"
     },
+    "./bottom-nav": {
+      "types": "./dist/bottom-nav.d.ts",
+      "import": "./dist/bottom-nav.js"
+    },
     "./side-nav": {
       "types": "./dist/side-nav.d.ts",
       "import": "./dist/side-nav.js"
