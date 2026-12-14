@@ -81,8 +81,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       className={cn(
         "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         // A card: the outline is a ring, because the body removes the border
-        // of the last row.
-        "group-data-cards/table:max-md:flex group-data-cards/table:max-md:flex-col group-data-cards/table:max-md:gap-1 group-data-cards/table:max-md:rounded-lg group-data-cards/table:max-md:border-0 group-data-cards/table:max-md:p-3 group-data-cards/table:max-md:ring-1 group-data-cards/table:max-md:ring-border",
+        // of the last row. It is drawn inside, because the container scrolls
+        // and would cut off a ring around the card.
+        "group-data-cards/table:max-md:flex group-data-cards/table:max-md:flex-col group-data-cards/table:max-md:gap-1 group-data-cards/table:max-md:rounded-lg group-data-cards/table:max-md:border-0 group-data-cards/table:max-md:p-3 group-data-cards/table:max-md:ring-1 group-data-cards/table:max-md:ring-border group-data-cards/table:max-md:ring-inset",
         className
       )}
       {...props}

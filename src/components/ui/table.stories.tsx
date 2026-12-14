@@ -328,3 +328,14 @@ export const Cards: Story = {
     await expect(canvasElement.querySelector("[data-slot=table-container]")).toHaveAttribute("data-cards")
   },
 }
+
+export const CardsOnPhone: Story = {
+  render: Cards.render,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("[data-label=Club]")!.closest("tr")!
+    await expect(getComputedStyle(card).display).toBe("flex")
+    // The outline is inside the card, the scrolling container would cut it off.
+    await expect(getComputedStyle(card).boxShadow).toContain("inset")
+  },
+}
