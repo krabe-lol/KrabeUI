@@ -1,6 +1,6 @@
 {
   "name": "krabeui",
-  "version": "0.20.1",
+  "version": "0.20.2",
   "description": "A personal, versioned React component library built on shadcn/ui and Radix primitives.",
   "license": "MIT",
   "type": "module",

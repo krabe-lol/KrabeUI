@@ -1,8 +1,9 @@
 # Status
 
 ## Aktueller Stand
-- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.20.1` (Tag `v0.20.1`), Branch `main`.
+- KrabeUI ist eine React-Komponentenbibliothek (shadcn/ui + Radix, Tailwind v4), die per Git-Tag als npm-Abhängigkeit eingebunden wird. Version `0.20.2` (Tag `v0.20.2`), Branch `main`.
 - Ausgeliefert: 44 Komponenten, jede mit eigenem `krabeui/<komponente>`-Subpath-Export und Storybook-Story (Liste in der README).
+- 0.20.2 behebt: Bei `Table cards` war der Rand der Karten am Scroll-Container abgeschnitten, er liegt jetzt innen (Story `Cards On Phone` mit Test).
 - 0.20.1 behebt: `ComboboxContent` ließ sich in einem modalen `Dialog` nicht anklicken oder scrollen (Story `In Dialog` mit Test).
 - 0.20.0 brachte: Bausteine für Handy-Layouts (Papierstau mobil): `BottomNav`/`BottomNavItem` (`krabeui/bottom-nav`, Menüleiste unten, Eigenbau), `SideNav mobileLabel` (unter `md` ein Knopf, der die Punkte in einem Sheet von unten zeigt), `Table cards` (unter `md` jede Zeile eine Karte; `TableCell label`/`cardRole`).
 - 0.19.0 brachte: `TabsList wrap`: horizontale Tabs brechen in weitere Zeilen um, wenn sie nicht passen (z. B. ein Tab je Klasse in Papierstau).

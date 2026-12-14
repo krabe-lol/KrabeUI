@@ -1,5 +1,11 @@
 # krabeui
 
+## 0.20.2
+
+### Patch Changes
+
+- edd68e2: `Table cards` (`krabeui/table`): below `md` the outline of the cards was cut off by the scrolling container. It is now drawn inside the card. Adds the `Cards On Phone` story.
+
 ## 0.20.1
 
 ### Patch Changes
